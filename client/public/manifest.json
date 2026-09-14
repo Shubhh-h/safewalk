@@ -1,0 +1,16 @@
+{
+  "short_name": "SafeWalk",
+  "name": "SafeWalk — AI Personal Safety Navigation",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "/",
+  "background_color": "#0A0E1A",
+  "theme_color": "#0A0E1A",
+  "display": "standalone",
+  "orientation": "portrait"
+}
