@@ -14,8 +14,15 @@ import SafetyAdvisor from './components/SafetyAdvisor';
 import SafetyScore from './components/SafetyScore';
 import ShareLocationModal from './components/ShareLocationModal';
 import MobileBottomNav from './components/MobileBottomNav';
+import LiveCrimeAlertToast from './components/LiveCrimeAlertToast';
 
 export const AppContext = React.createContext();
+
+const initialReports = [
+  { id: 101, lat: 28.6315, lng: 77.2167, type: 'Harassment', description: 'Group loitering near CP inner circle exit.', reporter_name: 'Night Worker', formattedTime: 'Just Now (11:20 AM)', severity: 'high' },
+  { id: 102, lat: 28.6431, lng: 77.2113, type: 'Poor Lighting', description: 'Street lights complete outage in Paharganj main road.', reporter_name: 'Local Resident', formattedTime: '15 mins ago', severity: 'medium' },
+  { id: 103, lat: 28.6519, lng: 77.1907, type: 'Suspicious Activity', description: 'Suspicious loitering near Karol Bagh market alleyway.', reporter_name: 'Shopkeeper', formattedTime: '45 mins ago', severity: 'medium' }
+];
 
 function App() {
   const [selectedLocation, setSelectedLocation] = useState(null);
@@ -24,13 +31,14 @@ function App() {
   const [activePanel, setActivePanel] = useState(null);
   const [sosActive, setSosActive] = useState(false);
   const [safetyScore, setSafetyScore] = useState(null);
-  const [communityReports, setCommunityReports] = useState([]);
+  const [communityReports, setCommunityReports] = useState(initialReports);
   const [heatmapVisible, setHeatmapVisible] = useState(true);
   const [reportsVisible, setReportsVisible] = useState(true);
   const [userLocation, setUserLocation] = useState(null);
   const [routeMode, setRouteMode] = useState('walk');
   const [routeScore, setRouteScore] = useState(null);
   const [routeDistance, setRouteDistance] = useState(null);
+  const [activeReport, setActiveReport] = useState(null);
 
   const contextValue = {
     selectedLocation, setSelectedLocation,
@@ -45,7 +53,8 @@ function App() {
     userLocation, setUserLocation,
     routeMode, setRouteMode,
     routeScore, setRouteScore,
-    routeDistance, setRouteDistance
+    routeDistance, setRouteDistance,
+    activeReport, setActiveReport
   };
 
   return (
@@ -63,6 +72,7 @@ function App() {
             {safetyScore && <SafetyScore score={safetyScore} />}
           </div>
         </div>
+        {activeReport && <LiveCrimeAlertToast />}
         {activePanel === 'contacts' && <EmergencyContacts />}
         {activePanel === 'reports' && <CommunityReports />}
         {activePanel === 'add-report' && <ReportModal />}
