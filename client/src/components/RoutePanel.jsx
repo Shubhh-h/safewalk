@@ -6,6 +6,7 @@ const RoutePanel = () => {
   const [startText, setStartText] = useState('');
   const [endText, setEndText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   
   const geocode = async (query) => {
     if (!query || !query.trim()) return null;
@@ -14,7 +15,6 @@ const RoutePanel = () => {
       let res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQuery)}&limit=1`);
       let data = await res.json();
       
-      // If query failed and lacks country name, try appending India for localized search context
       if ((!data || data.length === 0) && !cleanQuery.includes(',')) {
         res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQuery + ', India')}&limit=1`);
         data = await res.json();
@@ -40,7 +40,7 @@ const RoutePanel = () => {
           setStartText("My Location");
         },
         (err) => {
-          console.warn("Geolocation unavailable or denied, falling back to Delhi center", err);
+          console.warn("Geolocation unavailable, using default Delhi center", err);
           const defaultLoc = { lat: 28.6139, lng: 77.2090 };
           setRouteStart(defaultLoc);
           setUserLocation(defaultLoc);
@@ -67,7 +67,6 @@ const RoutePanel = () => {
       if (routeStart) {
         startCoords = routeStart;
       } else {
-        // Fallback default center
         startCoords = { lat: 28.6139, lng: 77.2090 };
         setRouteStart(startCoords);
       }
@@ -81,34 +80,53 @@ const RoutePanel = () => {
       setRouteStart(startCoords);
       setRouteEnd(endCoords);
     } else {
-      alert("Could not find one of the locations. Please enter a valid place name or address (e.g. Connaught Place or Angul, Odisha).");
+      alert("Could not find one of the locations. Please enter a valid place name or address.");
     }
     setLoading(false);
   };
   
+  if (minimized) {
+    return (
+      <div 
+        className="glass-panel route-panel-container"
+        onClick={() => setMinimized(false)}
+        style={{ cursor: 'pointer', padding: '10px 16px', display: 'flex', alignItems: 'center', gap: '10px' }}
+      >
+        <span style={{ fontSize: '16px' }}>🗺️</span>
+        <span style={{ fontWeight: 'bold', fontSize: '13px', color: '#FFFFFF' }}>Safe Route Planner</span>
+        <span style={{ fontSize: '12px', color: 'var(--accent)', marginLeft: 'auto' }}>Expand ▲</span>
+      </div>
+    );
+  }
+
   return (
-    <div className="glass-panel slide-in-panel" style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 10, padding: '20px', width: '320px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-      <h3 style={{ margin: 0 }}>Safe Route Planner</h3>
+    <div className="glass-panel route-panel-container" style={{ padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <h3 style={{ margin: 0, fontSize: '1.1rem', color: '#FFFFFF' }}>Safe Route Planner</h3>
+        <button 
+          onClick={() => setMinimized(true)}
+          style={{ fontSize: '12px', color: '#94A3B8', padding: '2px 8px', borderRadius: '4px', background: 'rgba(255,255,255,0.08)' }}
+        >
+          Minimize ▼
+        </button>
+      </div>
       
-      <div style={{ display: 'flex', gap: '10px', background: 'var(--bg-surface)', padding: '5px', borderRadius: '10px' }}>
+      <div style={{ display: 'flex', gap: '8px', background: 'var(--bg-surface)', padding: '4px', borderRadius: '8px' }}>
         <button 
           onClick={() => setRouteMode('walk')}
-          className="hover-glow"
-          style={{ flex: 1, padding: '8px', borderRadius: '8px', background: routeMode === 'walk' ? 'var(--primary)' : 'transparent', color: routeMode === 'walk' ? 'white' : 'var(--text-secondary)' }}
+          style={{ flex: 1, padding: '6px', borderRadius: '6px', fontSize: '12px', fontWeight: '600', background: routeMode === 'walk' ? 'var(--primary)' : 'transparent', color: routeMode === 'walk' ? 'white' : 'var(--text-secondary)' }}
         >
           🚶 Walk
         </button>
         <button 
           onClick={() => setRouteMode('bike')}
-          className="hover-glow"
-          style={{ flex: 1, padding: '8px', borderRadius: '8px', background: routeMode === 'bike' ? 'var(--primary)' : 'transparent', color: routeMode === 'bike' ? 'white' : 'var(--text-secondary)' }}
+          style={{ flex: 1, padding: '6px', borderRadius: '6px', fontSize: '12px', fontWeight: '600', background: routeMode === 'bike' ? 'var(--primary)' : 'transparent', color: routeMode === 'bike' ? 'white' : 'var(--text-secondary)' }}
         >
           🚲 Bike
         </button>
         <button 
           onClick={() => setRouteMode('cab')}
-          className="hover-glow"
-          style={{ flex: 1, padding: '8px', borderRadius: '8px', background: routeMode === 'cab' ? 'var(--primary)' : 'transparent', color: routeMode === 'cab' ? 'white' : 'var(--text-secondary)' }}
+          style={{ flex: 1, padding: '6px', borderRadius: '6px', fontSize: '12px', fontWeight: '600', background: routeMode === 'cab' ? 'var(--primary)' : 'transparent', color: routeMode === 'cab' ? 'white' : 'var(--text-secondary)' }}
         >
           🚕 Cab
         </button>
@@ -120,12 +138,11 @@ const RoutePanel = () => {
           placeholder="Start location (e.g. Connaught Place)" 
           value={startText}
           onChange={(e) => setStartText(e.target.value)}
-          style={{ width: '100%' }}
+          style={{ width: '100%', fontSize: '13px' }}
         />
         <div style={{ textAlign: 'right', marginTop: '4px' }}>
           <button 
-            className="hover-glow" 
-            style={{ fontSize: '12px', color: 'var(--accent)', cursor: 'pointer' }}
+            style={{ fontSize: '11px', color: 'var(--accent)', cursor: 'pointer' }}
             onClick={handleUseMyLocation}
           >
             📍 Use my location
@@ -138,25 +155,25 @@ const RoutePanel = () => {
         placeholder="Destination (e.g. India Gate or Angul)" 
         value={endText}
         onChange={(e) => setEndText(e.target.value)}
-        style={{ width: '100%' }}
+        style={{ width: '100%', fontSize: '13px' }}
       />
       
       <button 
         className="hover-glow" 
         onClick={handleFindRoute}
         disabled={loading}
-        style={{ background: 'var(--primary)', padding: '12px', borderRadius: '8px', color: 'white', fontWeight: 'bold', width: '100%' }}
+        style={{ background: 'var(--primary)', padding: '10px', borderRadius: '8px', color: 'white', fontWeight: 'bold', width: '100%', fontSize: '13px' }}
       >
         {loading ? 'Calculating...' : 'Find Safest Route'}
       </button>
 
       {(routeScore !== null || routeDistance !== null) && (
-        <div style={{ marginTop: '5px', padding: '15px', background: 'rgba(15, 23, 42, 0.8)', borderRadius: '10px', textAlign: 'center', border: '1px solid rgba(255,255,255,0.1)' }}>
-          <div style={{ fontSize: '12px', color: '#94A3B8', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Route Analysis</div>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', marginTop: '4px', color: routeScore > 75 ? 'var(--safety-green)' : routeScore > 40 ? 'var(--warning-amber)' : 'var(--danger-red)' }}>
+        <div style={{ marginTop: '2px', padding: '12px', background: 'rgba(15, 23, 42, 0.85)', borderRadius: '10px', textAlign: 'center', border: '1px solid rgba(255,255,255,0.1)' }}>
+          <div style={{ fontSize: '11px', color: '#94A3B8', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Route Analysis</div>
+          <div style={{ fontSize: '20px', fontWeight: 'bold', marginTop: '2px', color: routeScore > 75 ? 'var(--safety-green)' : routeScore > 40 ? 'var(--warning-amber)' : 'var(--danger-red)' }}>
             Safety Score: {routeScore}/100
           </div>
-          <div style={{ fontSize: '14px', marginTop: '6px', color: '#FFFFFF', fontWeight: '600' }}>
+          <div style={{ fontSize: '13px', marginTop: '4px', color: '#FFFFFF', fontWeight: '600' }}>
             Distance: {routeDistance} km
           </div>
         </div>

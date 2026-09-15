@@ -149,11 +149,37 @@ input:focus, textarea:focus, select:focus {
   box-shadow: 0 4px 15px var(--danger-red-glow);
 }
 
+.route-panel-container {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  width: 320px;
+}
+
 .mobile-bottom-nav {
   display: none;
 }
 
+/* Mobile Responsiveness (< 768px) */
 @media (max-width: 768px) {
+  .desktop-only {
+    display: none !important;
+  }
+
+  .sidebar-container {
+    display: none !important;
+  }
+
+  .route-panel-container {
+    top: 10px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(92vw, 360px) !important;
+    max-height: 65vh !important;
+    overflow-y: auto !important;
+  }
+
   .mobile-bottom-nav {
     display: flex;
     position: fixed;
@@ -169,7 +195,7 @@ input:focus, textarea:focus, select:focus {
     border-left: none;
     border-right: none;
     background: rgba(15, 23, 42, 0.96);
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(25px);
   }
 
   .mobile-bottom-nav button {
@@ -180,13 +206,21 @@ input:focus, textarea:focus, select:focus {
     gap: 2px;
   }
 
-  /* Adjust panels for touch screens */
-  .slide-in-panel {
-    width: calc(100vw - 30px) !important;
-    max-width: 380px !important;
-    top: 10px !important;
-    left: 15px !important;
-    max-height: calc(100vh - 160px);
-    overflow-y: auto;
+  /* Scale modals for phone screens */
+  .glass-panel[style*="fixed"], 
+  .glass-panel[style*="position: fixed"] {
+    width: min(94vw, 460px) !important;
+    height: auto !important;
+    max-height: 85vh !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    padding: 20px !important;
+    overflow-y: auto !important;
+  }
+
+  /* Reposition floating widgets above bottom navigation bar */
+  div[style*="bottom: 20px"] {
+    bottom: 75px !important;
   }
 }

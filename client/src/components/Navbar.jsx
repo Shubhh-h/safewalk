@@ -11,7 +11,7 @@ const Navbar = () => {
       <div style={{ flex: 1, maxWidth: '400px', margin: '0 20px' }}>
         <input type="text" placeholder="Search areas in India..." style={{ width: '100%' }} />
       </div>
-      <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+      <div className="desktop-only" style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
         <button onClick={() => setActivePanel('share-location')} style={{ background: 'var(--primary)', color: 'white', padding: '6px 14px', borderRadius: '8px', fontWeight: 'bold', fontSize: '13px' }} className="hover-glow">
           📍 Share Live Location
         </button>

@@ -5,14 +5,14 @@ const Sidebar = () => {
   
   if (collapsed) {
     return (
-      <div className="glass-panel" style={{ width: '50px', height: '100%', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '20px' }}>
+      <div className="glass-panel sidebar-container" style={{ width: '50px', height: '100%', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '20px' }}>
         <button onClick={() => setCollapsed(false)} style={{ color: '#FFFFFF', fontSize: '18px' }}>&rarr;</button>
       </div>
     );
   }
 
   return (
-    <div className="glass-panel" style={{ width: '320px', height: '100%', borderRadius: 0, borderTop: 'none', borderLeft: 'none', borderBottom: 'none', padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="glass-panel sidebar-container" style={{ width: '320px', height: '100%', borderRadius: 0, borderTop: 'none', borderLeft: 'none', borderBottom: 'none', padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h3 style={{ margin: 0, color: '#FFFFFF', fontWeight: 'bold' }}>Area Info</h3>
         <button onClick={() => setCollapsed(true)} style={{ color: '#94A3B8', fontSize: '18px' }}>&larr;</button>
