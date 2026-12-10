@@ -1,43 +1,51 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
+import { AppContext } from '../App';
+import { ChevronIcon } from './Icons';
 
 const Sidebar = () => {
   const [collapsed, setCollapsed] = useState(false);
-  
+  const { communityReports } = useContext(AppContext);
+
   if (collapsed) {
     return (
-      <div className="glass-panel sidebar-container" style={{ width: '50px', height: '100%', borderRadius: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '20px' }}>
-        <button onClick={() => setCollapsed(false)} style={{ color: '#FFFFFF', fontSize: '18px' }}>&rarr;</button>
+      <div className="surface-card sidebar-container" style={{ width: '48px', height: '100%', borderRadius: 0, borderTop: 'none', borderBottom: 'none', borderLeft: 'none', display: 'flex', flexDirection: 'column', alignItems: 'center', paddingTop: '16px' }}>
+        <button type="button" onClick={() => setCollapsed(false)} aria-label="Expand sidebar" style={{ color: 'var(--text-secondary)', padding: '6px' }}>
+          <ChevronIcon direction="right" size={18} />
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="glass-panel sidebar-container" style={{ width: '320px', height: '100%', borderRadius: 0, borderTop: 'none', borderLeft: 'none', borderBottom: 'none', padding: '20px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="surface-card sidebar-container" style={{ width: '280px', height: '100%', borderRadius: 0, borderTop: 'none', borderLeft: 'none', borderBottom: 'none', padding: '18px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <h3 style={{ margin: 0, color: '#FFFFFF', fontWeight: 'bold' }}>Area Info</h3>
-        <button onClick={() => setCollapsed(true)} style={{ color: '#94A3B8', fontSize: '18px' }}>&larr;</button>
+        <h3 style={{ margin: 0, color: 'var(--text-primary)', fontSize: '1rem', fontWeight: '600' }}>Area Overview</h3>
+        <button type="button" onClick={() => setCollapsed(true)} aria-label="Collapse sidebar" style={{ color: 'var(--text-muted)', padding: '4px' }}>
+          <ChevronIcon direction="left" size={18} />
+        </button>
       </div>
-      <div style={{ background: 'rgba(30, 41, 59, 0.85)', padding: '15px', borderRadius: '10px', border: '1px solid rgba(255,255,255,0.1)' }}>
-        <h4 style={{ margin: '0 0 10px 0', color: '#FFFFFF' }}>Quick Stats</h4>
-        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#E2E8F0', fontWeight: '500' }}>
-          <span>Total Reports</span>
-          <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>124</span>
+
+      <div style={{ background: 'var(--bg-elevated)', padding: '14px', borderRadius: '10px', border: '1px solid var(--border)' }}>
+        <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '10px', fontWeight: '600' }}>Live Telemetry</div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)', fontSize: '13px' }}>
+          <span>Active Reports</span>
+          <span className="tabular-nums" style={{ color: 'var(--text-primary)', fontWeight: '700' }}>{communityReports.length}</span>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', color: '#E2E8F0', fontWeight: '500', marginTop: '6px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', color: 'var(--text-secondary)', fontSize: '13px', marginTop: '8px' }}>
           <span>Safe Zones</span>
-          <span style={{ color: 'var(--safety-green)', fontWeight: 'bold' }}>12</span>
+          <span className="tabular-nums" style={{ color: 'var(--safety-green)', fontWeight: '700' }}>12</span>
         </div>
       </div>
+
       <div style={{ flex: 1, overflowY: 'auto' }}>
-        <h4 style={{ margin: '0 0 10px 0', color: '#FFFFFF' }}>Recent Activity</h4>
-        <div style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-          <p style={{ margin: '0 0 5px 0', fontSize: '0.9rem', color: '#F1F5F9' }}>Safe zone verified near Connaught Place</p>
-          <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>2 hours ago</span>
-        </div>
-        <div style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
-          <p style={{ margin: '0 0 5px 0', fontSize: '0.9rem', color: '#F1F5F9' }}>Poor lighting reported in Karol Bagh</p>
-          <span style={{ fontSize: '0.75rem', color: '#94A3B8' }}>5 hours ago</span>
-        </div>
+        <div style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.4px', marginBottom: '10px', fontWeight: '600' }}>Recent Activity</div>
+        {communityReports.slice(0, 4).map((r, i) => (
+          <div key={r.id || i} style={{ padding: '10px 0', borderBottom: '1px solid var(--border)' }}>
+            <div style={{ fontSize: '12.5px', fontWeight: '600', color: 'var(--text-primary)' }}>{r.type}</div>
+            <p style={{ margin: '3px 0 4px 0', fontSize: '12px', color: 'var(--text-secondary)', lineHeight: 1.35 }}>{r.description}</p>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{r.formattedTime || 'Recently'}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

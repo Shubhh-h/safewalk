@@ -1,51 +1,80 @@
 import React, { useContext } from 'react';
 import { AppContext } from '../App';
+import { NavigationIcon, ShareIcon, MessageIcon, ListIcon, AlertTriangleIcon } from './Icons';
 
 const MobileBottomNav = () => {
   const { activePanel, setActivePanel, setSosActive } = useContext(AppContext);
 
+  const navItemStyle = (isActive) => ({
+    color: isActive ? 'var(--primary-light)' : 'var(--text-muted)',
+    fontWeight: isActive ? '600' : '500',
+    borderTop: isActive ? '2px solid var(--primary-light)' : '2px solid transparent',
+  });
+
   return (
-    <div className="mobile-bottom-nav glass-panel">
-      <button 
+    <nav className="mobile-bottom-nav" aria-label="Mobile navigation">
+      <button
+        type="button"
         onClick={() => setActivePanel(null)}
-        style={{ color: activePanel === null ? 'var(--accent)' : '#94A3B8' }}
+        style={navItemStyle(activePanel === null)}
       >
-        <span style={{ fontSize: '18px' }}>🗺️</span>
+        <NavigationIcon size={18} />
         <span>Map</span>
       </button>
 
-      <button 
-        onClick={() => setActivePanel('share-location')}
-        style={{ color: activePanel === 'share-location' ? 'var(--accent)' : '#94A3B8' }}
+      <button
+        type="button"
+        onClick={() => setActivePanel(activePanel === 'share-location' ? null : 'share-location')}
+        style={navItemStyle(activePanel === 'share-location')}
       >
-        <span style={{ fontSize: '18px' }}>📍</span>
+        <ShareIcon size={18} />
         <span>Share</span>
       </button>
 
-      <button 
+      <button
+        type="button"
         onClick={() => setSosActive(true)}
-        style={{ color: 'var(--danger-red)', fontWeight: 'bold' }}
+        style={{
+          color: '#FFFFFF',
+          fontWeight: '700',
+          borderTop: '2px solid transparent',
+        }}
       >
-        <span style={{ fontSize: '20px' }}>🚨</span>
-        <span style={{ color: 'var(--danger-red)' }}>SOS</span>
+        <span
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            width: '40px',
+            height: '28px',
+            borderRadius: '14px',
+            background: 'var(--danger-red)',
+            boxShadow: '0 2px 10px rgba(239, 68, 68, 0.45)',
+          }}
+        >
+          <AlertTriangleIcon size={15} color="#FFFFFF" />
+        </span>
+        <span style={{ color: '#FCA5A5', fontSize: '10px', letterSpacing: '0.4px' }}>SOS</span>
       </button>
 
-      <button 
-        onClick={() => setActivePanel('advisor')}
-        style={{ color: activePanel === 'advisor' ? 'var(--accent)' : '#94A3B8' }}
+      <button
+        type="button"
+        onClick={() => setActivePanel(activePanel === 'advisor' ? null : 'advisor')}
+        style={navItemStyle(activePanel === 'advisor')}
       >
-        <span style={{ fontSize: '18px' }}>🤖</span>
+        <MessageIcon size={18} />
         <span>Advisor</span>
       </button>
 
-      <button 
-        onClick={() => setActivePanel('reports')}
-        style={{ color: activePanel === 'reports' ? 'var(--accent)' : '#94A3B8' }}
+      <button
+        type="button"
+        onClick={() => setActivePanel(activePanel === 'reports' ? null : 'reports')}
+        style={navItemStyle(activePanel === 'reports')}
       >
-        <span style={{ fontSize: '18px' }}>📋</span>
+        <ListIcon size={18} />
         <span>Reports</span>
       </button>
-    </div>
+    </nav>
   );
 };
 

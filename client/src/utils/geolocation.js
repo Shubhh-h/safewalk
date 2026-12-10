@@ -30,3 +30,30 @@ export const calculateDistance = (lat1, lng1, lat2, lng2) => {
   const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
   return R * c;
 };
+
+export const geocodeLocation = async (query) => {
+  if (!query || !query.trim()) return null;
+  const cleanQuery = query.trim();
+  try {
+    let res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQuery)}&limit=1`);
+    let data = await res.json();
+
+    if ((!data || data.length === 0) && !cleanQuery.includes(',')) {
+      res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cleanQuery + ', India')}&limit=1`);
+      data = await res.json();
+    }
+
+    if (data && data.length > 0) {
+      return {
+        lat: parseFloat(data[0].lat),
+        lng: parseFloat(data[0].lon),
+        displayName: data[0].display_name
+      };
+    }
+    return null;
+  } catch (e) {
+    console.error('Geocoding failed', e);
+    return null;
+  }
+};
+
