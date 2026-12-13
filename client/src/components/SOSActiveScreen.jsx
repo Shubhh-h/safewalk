@@ -1,5 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { AppContext } from '../App';
+import { AppContext } from '../AppContext';
 
 const SOSActiveScreen = () => {
   const { setSosActive } = useContext(AppContext);

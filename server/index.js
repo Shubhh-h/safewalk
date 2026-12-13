@@ -14,10 +14,15 @@ import { initCrimeDataAI } from './services/crimeDataService.js';
 dotenv.config();
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 3004;
 
 // Middleware
-app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }));
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5173,http://127.0.0.1:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+app.use(cors({ origin: allowedOrigins }));
+app.use(express.json({ limit: '100kb' }));
 app.use(express.json());
 
 // Start server after async DB init
@@ -31,7 +36,7 @@ async function start() {
   initCrimeDataAI();
 
   // Seed data if needed
-  runSeed();
+  if (process.env.SEED_DEMO === 'true') runSeed();
 
   // Routes
   app.use('/api/safety', safetyRoutes);

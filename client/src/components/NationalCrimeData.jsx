@@ -1,41 +1,27 @@
 import React, { useState, useEffect } from 'react';
+import { apiFetch } from '../utils/api';
 
 const NationalCrimeData = () => {
   const [crimeData, setCrimeData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState('national');
-  const [selectedState, setSelectedState] = useState('');
+  const [lastUpdated, setLastUpdated] = useState('');
   const [liveAlerts, setLiveAlerts] = useState([]);
 
-  useEffect(() => {
-    fetchNationalData();
-    fetchLiveAlerts();
-
-    // Refresh live alerts every 5 minutes
-    const interval = setInterval(fetchLiveAlerts, 300000);
-    return () => clearInterval(interval);
-  }, []);
-
-  const fetchNationalData = async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('http://localhost:3001/api/crime-data/national');
-      const data = await response.json();
+  const fetchNationalData = () => apiFetch('/api/crime-data/national')
+    .then(response => response.json())
+    .then(data => {
       setCrimeData(data);
       setError(null);
-    } catch (err) {
-      setError('Failed to load crime data');
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+    })
+    .catch(() => setError('Failed to load crime data'))
+    .finally(() => setLoading(false));
 
   const fetchStateData = async (stateName) => {
     try {
       setLoading(true);
-      const response = await fetch(`http://localhost:3001/api/crime-data/state/${stateName}`);
+      const response = await apiFetch(`/api/crime-data/state/${encodeURIComponent(stateName)}`);
       const data = await response.json();
       setCrimeData(data);
       setError(null);
@@ -47,20 +33,30 @@ const NationalCrimeData = () => {
     }
   };
 
-  const fetchLiveAlerts = async () => {
-    try {
-      const response = await fetch('http://localhost:3001/api/crime-data/alerts/live?limit=10');
-      const data = await response.json();
+  const fetchLiveAlerts = () => apiFetch('/api/crime-data/alerts/live?limit=10')
+    .then(response => response.json())
+    .then(data => {
       setLiveAlerts(data);
-    } catch (err) {
-      console.error('Failed to load alerts:', err);
-    }
-  };
+      setLastUpdated(new Date().toLocaleTimeString());
+    })
+    .catch(err => console.error('Failed to load alerts:', err));
+
+  useEffect(() => {
+    fetchNationalData();
+    fetchLiveAlerts();
+    const interval = setInterval(fetchLiveAlerts, 300000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleStateSelect = (stateName) => {
-    setSelectedState(stateName);
     fetchStateData(stateName);
     setActiveTab('state');
+  };
+
+  const showNationalData = () => {
+    setLoading(true);
+    setActiveTab('national');
+    fetchNationalData();
   };
 
   const getSeverityColor = (severity) => {
@@ -94,7 +90,7 @@ const NationalCrimeData = () => {
     return (
       <div className="glass-panel" style={{ padding: '40px', textAlign: 'center' }}>
         <p style={{ color: 'var(--danger-red)' }}>{error}</p>
-        <button onClick={fetchNationalData} style={{ marginTop: '20px', padding: '10px 20px', background: 'var(--primary)' }}>
+        <button onClick={showNationalData} style={{ marginTop: '20px', padding: '10px 20px', background: 'var(--primary)' }}>
           Retry
         </button>
       </div>
@@ -116,7 +112,7 @@ const NationalCrimeData = () => {
       {/* Tabs */}
       <div style={{ display: 'flex', gap: '10px', marginBottom: '25px', flexWrap: 'wrap' }}>
         <button
-          onClick={() => { setActiveTab('national'); fetchNationalData(); }}
+          onClick={showNationalData}
           style={{
             padding: '10px 20px',
             background: activeTab === 'national' ? 'var(--primary)' : 'var(--bg-surface)',
@@ -245,7 +241,7 @@ const NationalCrimeData = () => {
       {activeTab === 'state' && crimeData && crimeData.state && (
         <div>
           <button
-            onClick={() => { setActiveTab('national'); fetchNationalData(); }}
+            onClick={showNationalData}
             style={{ marginBottom: '20px', padding: '8px 16px', background: 'var(--bg-surface)', borderRadius: '8px' }}
           >
             ← Back to National
@@ -293,7 +289,7 @@ const NationalCrimeData = () => {
           <h2 style={{ fontSize: '1.3rem', marginBottom: '20px', display: 'flex', alignItems: 'center', gap: '10px' }}>
             🔴 Live Crime Alerts
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)', fontWeight: 'normal' }}>
-              (Last updated: {new Date().toLocaleTimeString()})
+                {lastUpdated && `(Last updated at ${lastUpdated})`}
             </span>
           </h2>
           <div style={{ display: 'grid', gap: '12px' }}>

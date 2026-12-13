@@ -1,19 +1,16 @@
-import React from 'react';
-import { getScoreColor, getScoreLabel } from '../utils/safetyScoring';
-
-const SafetyScore = ({ score }) => {
-  const color = getScoreColor(score);
-  return (
-    <div className="glass-panel" style={{ position: 'absolute', bottom: '20px', left: '50%', transform: 'translateX(-50%)', zIndex: 10, padding: '20px 40px', display: 'flex', alignItems: 'center', gap: '20px', animation: 'slideUp 0.3s ease' }}>
-      <div style={{ position: 'relative', width: '60px', height: '60px', display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: '50%', border: `4px solid ${color}` }}>
-        <h2 style={{ margin: 0, color }}>{score}</h2>
-      </div>
-      <div>
-        <h3 style={{ margin: 0 }}>Area Safety</h3>
-        <p style={{ margin: 0, color: 'var(--text-secondary)' }}>{getScoreLabel(score)}</p>
-      </div>
-    </div>
-  );
-};
-
-export default SafetyScore;
+import {getScoreColor} from '../utils/safetyScoring'
+const distance = d => d == null ? '—' : d+' m'
+export default function SafetyScore({result}) {
+  if(result.pending) return <div role="status" className="glass-panel map-score">Checking local features…</div>
+  const area=result.areas[0], f=area.factors
+  return <div role="status" className="glass-panel map-score">
+    <div><strong style={{color:getScoreColor(area.score)}}>{area.light} · {area.score}/100</strong>
+    {f ? <div className="area-details">
+      <span>Police station</span><b>{distance(f.police)}</b>
+      <span>Hospital</span><b>{distance(f.hospital)}</b>
+      <span>Major road</span><b>{distance(f.road)}</b>
+      <span>Lighting</span><b>{f.lighting}</b>
+    </div> : <p>Daylight only</p>}
+    <small>{f ? '© OpenStreetMap · '+area.date : 'Local features unavailable'}</small></div>
+  </div>
+}

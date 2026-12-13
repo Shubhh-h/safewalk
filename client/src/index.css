@@ -27,14 +27,14 @@
 }
 
 body {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter Variable', sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   overflow: hidden;
 }
 
 h1, h2, h3, h4, h5, h6 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Space Grotesk Variable', sans-serif;
 }
 
 .glass-panel {
@@ -120,7 +120,7 @@ input:focus, textarea:focus, select:focus {
   height: 100% !important;
   width: 100% !important;
   background: var(--bg-primary);
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter Variable', sans-serif;
 }
 
 .slide-in-panel {

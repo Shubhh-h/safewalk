@@ -1,11 +1,14 @@
 import React, { useContext, useState } from 'react';
-import { AppContext } from '../App';
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import { AppContext } from '../AppContext';
 
 const RoutePanel = () => {
-  const { setRouteStart, setRouteEnd, routeMode, setRouteMode, routeScore, routeDistance } = useContext(AppContext);
+  const { setRouteStart, setRouteEnd, routeMode, setRouteMode, analysis, departure, setDeparture, setSafetyScore, setSelectedLocation, routeScore, routeDistance } = useContext(AppContext);
   const [startText, setStartText] = useState('');
   const [endText, setEndText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [origin, setOrigin] = useState(null);
+  const [collapsed, setCollapsed] = useState(() => window.location.hash === '#app/reports');
   
   const geocode = async (query) => {
     try {
@@ -20,22 +23,42 @@ const RoutePanel = () => {
   };
 
   const handleFindRoute = async () => {
-    if (!startText || !endText) return;
+    if (!startText.trim() || !endText.trim()) {
+      alert('Enter both a starting point and a destination.');
+      return;
+    }
+
     setLoading(true);
-    const startCoords = await geocode(startText);
-    const endCoords = await geocode(endText);
-    if (startCoords && endCoords) {
+    try {
+      // Defer the large routing plugin until a route is actually requested.
+      const [startCoords, endCoords] = await Promise.all([
+        origin || geocode(startText.trim()),
+        geocode(endText.trim()),
+        import('leaflet-routing-machine'),
+        import('leaflet-routing-machine/dist/leaflet-routing-machine.css')
+      ]);
+
+      if (!startCoords || !endCoords) {
+        alert('Could not find one of the locations. Try a more specific address.');
+        return;
+      }
+
       setRouteStart(startCoords);
       setRouteEnd(endCoords);
-    } else {
-      alert("Could not find one of the locations. Please try again.");
+    } catch (error) {
+      console.error('Route search failed:', error);
+      alert('Route search failed. Check your connection and try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
   
   return (
-    <div className="glass-panel slide-in-panel" style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 10, padding: '20px', width: '320px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
-      <h3 style={{ margin: 0 }}>Safe Route Planner</h3>
+    <div className="glass-panel slide-in-panel map-planner" style={{ position: 'absolute', top: '20px', left: '20px', zIndex: 10, padding: '20px', width: '320px', display: 'flex', flexDirection: 'column', gap: '15px' }}>
+      <button className="planner-toggle" aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
+        Route planner {collapsed ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
+      </button>
+      {!collapsed && <>
       
       <div style={{ display: 'flex', gap: '10px', background: 'var(--bg-surface)', padding: '5px', borderRadius: '10px' }}>
         <button 
@@ -43,38 +66,55 @@ const RoutePanel = () => {
           className="hover-glow"
           style={{ flex: 1, padding: '8px', borderRadius: '8px', background: routeMode === 'walk' ? 'var(--primary)' : 'transparent', color: routeMode === 'walk' ? 'white' : 'var(--text-secondary)' }}
         >
-          🚶 Walk
+          Walk
         </button>
         <button 
           onClick={() => setRouteMode('bike')}
           className="hover-glow"
           style={{ flex: 1, padding: '8px', borderRadius: '8px', background: routeMode === 'bike' ? 'var(--primary)' : 'transparent', color: routeMode === 'bike' ? 'white' : 'var(--text-secondary)' }}
         >
-          🚲 Bike
+          Bike
         </button>
         <button 
           onClick={() => setRouteMode('cab')}
           className="hover-glow"
           style={{ flex: 1, padding: '8px', borderRadius: '8px', background: routeMode === 'cab' ? 'var(--primary)' : 'transparent', color: routeMode === 'cab' ? 'white' : 'var(--text-secondary)' }}
         >
-          🚕 Cab
+          Cab
         </button>
       </div>
 
+      <label style={{fontSize:13}}>Departure · device time (blank for now)
+        <input type="datetime-local" value={departure} style={{width:'100%',colorScheme:'dark',marginTop:6}}
+          onChange={e=>{setDeparture(e.target.value);setSafetyScore(null);setSelectedLocation(null)}} />
+      </label>
       <input 
         type="text" 
-        placeholder="Start location (e.g. Connaught Place)" 
+        placeholder="Start location"
+        aria-label="Start location"
+        autoFocus={window.location.hash === '#app/route' && window.innerWidth > 760}
         value={startText}
-        onChange={(e) => setStartText(e.target.value)}
+        onChange={(e) => { setOrigin(null); setStartText(e.target.value); }}
       />
       <button 
         className="hover-glow" 
         style={{ fontSize: '12px', color: 'var(--accent)', textAlign: 'right' }}
         onClick={() => {
-          navigator.geolocation.getCurrentPosition(pos => {
-             setRouteStart({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-             setStartText("My Location");
-          });
+          if (!navigator.geolocation) {
+            alert('Geolocation is not supported by this browser.');
+            return;
+          }
+          navigator.geolocation.getCurrentPosition(
+            (pos) => {
+              setOrigin({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+              setStartText('My Location');
+            },
+            (error) => {
+              console.error('Location permission/error:', error);
+              alert('Could not get your location. Check browser permission and try again.');
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 30000 }
+          );
         }}
       >
         Use my location
@@ -82,7 +122,8 @@ const RoutePanel = () => {
       
       <input 
         type="text" 
-        placeholder="Destination (e.g. India Gate)" 
+        placeholder="Destination"
+        aria-label="Destination"
         value={endText}
         onChange={(e) => setEndText(e.target.value)}
       />
@@ -93,20 +134,28 @@ const RoutePanel = () => {
         disabled={loading}
         style={{ background: 'var(--primary)', padding: '12px', borderRadius: '8px', color: 'white', fontWeight: 'bold' }}
       >
-        {loading ? 'Calculating...' : 'Find Safest Route'}
+        {loading ? 'Calculating...' : 'Find route'}
       </button>
 
       {(routeScore !== null || routeDistance !== null) && (
         <div style={{ marginTop: '10px', padding: '15px', background: 'rgba(0,0,0,0.3)', borderRadius: '10px', textAlign: 'center' }}>
           <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Route Analysis</div>
-          <div style={{ fontSize: '24px', fontWeight: 'bold', color: routeScore > 75 ? 'var(--safety-green)' : routeScore > 40 ? 'var(--warning-amber)' : 'var(--danger-red)' }}>
-            Safety Score: {routeScore}/100
-          </div>
+          {routeScore !== null ? (
+            <div style={{ fontSize: '24px', fontWeight: 'bold', color: routeScore < 60 ? '#ff5656' : '#c5dafa' }}>
+              Trip score {routeScore}/100
+            </div>
+          ) : (
+            <div role="status" style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Calculating trip conditions…</div>
+          )}
           <div style={{ fontSize: '14px', marginTop: '5px' }}>
-            Distance: {routeDistance} km
+            {routeDistance} km {analysis?.minutes != null && ' · ~'+analysis.minutes+' min'}
+            {analysis && <p>{[...new Set(analysis.areas.map(a=>a.light))].join(' → ')}</p>}
+            {analysis && <small>Local features at {analysis.areas.filter(a=>a.factors).length} of {analysis.areas.length} points</small>}
           </div>
         </div>
       )}
+      <small style={{ color: 'var(--text-secondary)' }}>Red marks estimates below 60. Prototype using mapped features, daylight and trip length.</small>
+      </>}
     </div>
   );
 };

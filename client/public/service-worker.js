@@ -1,6 +1,6 @@
 /* Service Worker for SafeWalk PWA */
 
-const CACHE_VERSION = 'safewalk-v1';
+const CACHE_VERSION = 'safewalk-v2';
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const DYNAMIC_CACHE = `${CACHE_VERSION}-dynamic`;
 const MAP_CACHE = `${CACHE_VERSION}-maps`;
@@ -9,11 +9,7 @@ const MAP_CACHE = `${CACHE_VERSION}-maps`;
 const STATIC_ASSETS = [
   '/',
   '/index.html',
-  '/src/main.jsx',
-  '/src/App.jsx',
-  '/src/App.css',
-  '/src/index.css',
-  '/src/styles/responsive.css',
+  '/safewalk.svg',
   '/manifest.json'
 ];
 
@@ -55,7 +51,13 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   // Skip chrome-extension and non-http(s) requests
-  if (!url.protocol.startsWith('http')) {
+  if (request.method !== 'GET' || request.cache === 'no-store' || !url.protocol.startsWith('http')) {
+    return;
+  }
+
+  // Never pin a stale entry point to an earlier set of Vite bundle hashes.
+  if (request.mode === 'navigate') {
+    event.respondWith(fetch(request).catch(() => caches.match('/index.html')));
     return;
   }
 
@@ -90,8 +92,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   // Map tiles - cache first, network fallback
-  if (url.hostname.includes('tile.openstreetmap') ||
-      url.hostname.includes('arcgisonline.com') ||
+  if (url.hostname.endsWith('tile.openstreetmap.org')) return;
+  if (url.hostname.includes('arcgisonline.com') ||
       url.hostname.includes('opentopomap.org')) {
     event.respondWith(
       caches.match(request).then((cached) => {

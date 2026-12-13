@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { AppContext } from '../App';
+import { AppContext } from '../AppContext';
 
 const SOSButton = () => {
   const { setSosActive } = useContext(AppContext);

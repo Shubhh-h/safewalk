@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { AppContext } from '../App';
+import { AppContext } from '../AppContext';
 
 const SafetyAdvisor = () => {
   const { setActivePanel } = useContext(AppContext);
