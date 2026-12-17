@@ -1,3 +1,4 @@
+import PlaceInput from './PlaceInput';
 import React, { useContext, useState } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { AppContext } from '../AppContext';
@@ -7,6 +8,7 @@ const RoutePanel = () => {
   const [startText, setStartText] = useState('');
   const [endText, setEndText] = useState('');
   const [loading, setLoading] = useState(false);
+  const [destination, setDestination] = useState(null);
   const [origin, setOrigin] = useState(null);
   const [collapsed, setCollapsed] = useState(() => window.location.hash === '#app/reports');
   
@@ -33,7 +35,7 @@ const RoutePanel = () => {
       // Defer the large routing plugin until a route is actually requested.
       const [startCoords, endCoords] = await Promise.all([
         origin || geocode(startText.trim()),
-        geocode(endText.trim()),
+        destination || geocode(endText.trim()),
         import('leaflet-routing-machine'),
         import('leaflet-routing-machine/dist/leaflet-routing-machine.css')
       ]);
@@ -88,13 +90,9 @@ const RoutePanel = () => {
         <input type="datetime-local" value={departure} style={{width:'100%',colorScheme:'dark',marginTop:6}}
           onChange={e=>{setDeparture(e.target.value);setSafetyScore(null);setSelectedLocation(null)}} />
       </label>
-      <input 
-        type="text" 
-        placeholder="Start location"
-        aria-label="Start location"
+      <PlaceInput label="Start location" value={startText} disabled={loading}
         autoFocus={window.location.hash === '#app/route' && window.innerWidth > 760}
-        value={startText}
-        onChange={(e) => { setOrigin(null); setStartText(e.target.value); }}
+        onChange={(text, coords) => { setStartText(text); setOrigin(coords); }}
       />
       <button 
         className="hover-glow" 
@@ -120,12 +118,8 @@ const RoutePanel = () => {
         Use my location
       </button>
       
-      <input 
-        type="text" 
-        placeholder="Destination"
-        aria-label="Destination"
-        value={endText}
-        onChange={(e) => setEndText(e.target.value)}
+      <PlaceInput label="Destination" value={endText} disabled={loading}
+        onChange={(text, coords) => { setEndText(text); setDestination(coords); }}
       />
       
       <button 

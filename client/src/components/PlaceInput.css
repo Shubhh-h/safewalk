@@ -1,0 +1,11 @@
+.place-field { min-width:0; flex:none }
+.place-field input { width:100% }
+.place-options { margin-top:5px; background:#091a32; border:1px solid #31587e; border-radius:10px; overflow:hidden }
+.place-options [role=listbox] { max-height:min(210px,30dvh); overflow-y:auto; overscroll-behavior:contain }
+.place-options [role=option],.place-options [role=status] {display:flex;gap:9px;align-items:start;padding:11px;color:#eff6ff;font-size:13px;line-height:1.4;overflow-wrap:anywhere}
+.place-options [role=option] {cursor:pointer;border-bottom:1px solid #243b56}
+.place-options [role=option]:hover,.place-options [aria-selected=true] {background:#194374}
+.place-options svg {flex:none;color:#6acaff;margin-top:2px}
+.place-options em {font-size:11px;color:#81cfff;text-transform:capitalize;font-style:normal;margin-left:3px}
+.place-options small {display:block;color:#bccfe3;font-size:12px;margin-top:2px}
+.place-options footer {padding:6px 10px;color:#a4bad3;font-size:10px}
